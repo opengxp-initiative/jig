@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengxp.net/schemas/jig/v0.1/lockfile.json",
+  "title": "Jig lockfile schema (v0.1)",
+  "$comment": "Generated from the zod schema in packages/schema by scripts/schemas.ts (v0.1). Do not edit.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "jig.lock/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "test-author": {
+          "type": "object",
+          "properties": {
+            "adapter": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "adapter",
+            "runtime",
+            "model",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        "implementer": {
+          "type": "object",
+          "properties": {
+            "adapter": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "adapter",
+            "runtime",
+            "model",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        },
+        "reviewer": {
+          "type": "object",
+          "properties": {
+            "adapter": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "promptSha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "adapter",
+            "runtime",
+            "model",
+            "promptSha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "test-author",
+        "implementer",
+        "reviewer"
+      ],
+      "additionalProperties": false
+    },
+    "agentRuntime": {
+      "type": "object",
+      "properties": {
+        "managedSettingsSha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "minLength": 1
+              },
+              "commandSha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "onFailure": {
+                "type": "string",
+                "enum": [
+                  "block",
+                  "record"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "commandSha256",
+              "onFailure"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sandboxProfileSha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "egressAllowlistSha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "gateway": {
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "managedSettingsSha256",
+        "hooks",
+        "sandboxProfileSha256",
+        "egressAllowlistSha256",
+        "gateway",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "harness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifierSandbox": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "image": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "profileSha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "provider",
+            "image",
+            "profileSha256"
+          ],
+          "additionalProperties": false
+        },
+        "frameworks": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "mutation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retries": {
+          "type": "string",
+          "const": "recorded"
+        }
+      },
+      "required": [
+        "harness",
+        "verifierSandbox",
+        "frameworks",
+        "mutation",
+        "retries"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processDefinitionSha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "signedBy": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "engine",
+        "processDefinitionSha256",
+        "signedBy"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "ink/v0.1"
+        },
+        "signer": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{16}$"
+        },
+        "anchors": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{16}$"
+        },
+        "witness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tsa": {
+          "type": "string",
+          "format": "uri"
+        },
+        "store": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retentionYears": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "schema",
+        "signer",
+        "anchors",
+        "store",
+        "retentionYears"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "agents",
+    "agentRuntime",
+    "verification",
+    "policy",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

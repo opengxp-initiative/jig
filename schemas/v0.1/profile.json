@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengxp.net/schemas/jig/v0.1/profile.json",
+  "title": "Jig profile schema (v0.1)",
+  "$comment": "Generated from the zod schema in packages/schema by scripts/schemas.ts (v0.1). Do not edit.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "jig.profile/v1"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ts",
+        "python"
+      ]
+    },
+    "buildCmd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unitCmd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acceptanceCmd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mutationCmd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "coldStartCmd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "buildIdCmd": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "coldStartCmd",
+        "buildIdCmd"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "language",
+    "buildCmd",
+    "unitCmd",
+    "acceptanceCmd"
+  ],
+  "additionalProperties": false
+}

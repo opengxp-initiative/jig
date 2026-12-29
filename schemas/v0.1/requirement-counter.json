@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengxp.net/schemas/jig/v0.1/requirement-counter.json",
+  "title": "Jig requirement-counter schema (v0.1)",
+  "$comment": "Generated from the zod schema in packages/schema by scripts/schemas.ts (v0.1). Do not edit.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "jig.requirement-counter/v1"
+    },
+    "nextId": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "schema",
+    "nextId"
+  ],
+  "additionalProperties": false
+}

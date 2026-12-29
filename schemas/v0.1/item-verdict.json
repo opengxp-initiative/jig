@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengxp.net/schemas/jig/v0.1/item-verdict.json",
+  "title": "Jig item-verdict schema (v0.1)",
+  "$comment": "Generated from the zod schema in packages/schema by scripts/schemas.ts (v0.1). Do not edit.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "jig.item-verdict/v1"
+    },
+    "changeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirementId": {
+      "type": "string",
+      "pattern": "^REQ-\\d{4,}$"
+    },
+    "requirementVersion": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "items": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "pattern": "^REQ-\\d{4,}\\.\\d+$"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "not-run",
+              "unavailable",
+              "not-applicable"
+            ]
+          },
+          "testCases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TC-\\d{4,}-\\d{2,}$"
+            }
+          },
+          "receiptDigests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "omissionId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "itemId",
+          "outcome",
+          "testCases",
+          "receiptDigests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limits": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "changeId",
+    "requirementId",
+    "requirementVersion",
+    "items",
+    "limits"
+  ],
+  "additionalProperties": false
+}

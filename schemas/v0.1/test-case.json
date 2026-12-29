@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengxp.net/schemas/jig/v0.1/test-case.json",
+  "title": "Jig test-case schema (v0.1)",
+  "$comment": "Generated from the zod schema in packages/schema by scripts/schemas.ts (v0.1). Do not edit.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "jig.test-case/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^TC-\\d{4,}-\\d{2,}$"
+    },
+    "version": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "verifies": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^REQ-\\d{4,}\\.\\d+$"
+      }
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "scripted",
+        "property",
+        "e2e",
+        "negative"
+      ]
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "testDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "verifies",
+    "kind",
+    "file",
+    "testDigest",
+    "preconditions",
+    "expected"
+  ],
+  "additionalProperties": false
+}

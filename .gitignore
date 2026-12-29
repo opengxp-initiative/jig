@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+dist/
+coverage/
+/traceability/
+/test-report/
+/deploy/gxp-ink
+docs/whitepaper/*.aux
+docs/whitepaper/*.log

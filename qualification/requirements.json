@@ -1,0 +1,371 @@
+{
+  "$comment": "Jig requirements registry (OpenGxP format, matching Pin and Ink). Stable IDs (JIG-INV-NN, JIG-FR-NN, JIG-ING-NN); never renumber or reuse an ID. Tests carry `// @req <ID>` tags checked by scripts/traceability.ts. Packet JG-01 seeds engineering gates; each M1 packet (JG-02..JG-09) adds its JIG-INV-* and JIG-FR-* entries alongside its automated tests.",
+  "version": 1,
+  "riskClasses": {
+    "high": "Direct impact on verification integrity, agent/human authority separation, signature binding, or evidence completeness. GAMP 5 / CSA: scripted, repeatable testing with retained evidence; at least one automated test is mandatory.",
+    "medium": "Indirect impact: supports a high-risk control or a failure is detectable before it affects a gate verdict.",
+    "low": "No record or verdict impact (usability, presentation)."
+  },
+  "requirements": [
+    {
+      "id": "JIG-ING-01",
+      "group": "engineering",
+      "title": "Permissive-only dependency licence gate",
+      "statement": "Every shipped and workspace npm dependency in package-lock.json must be licensed under the founders' permissive allow-list (Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, Unicode-DFS-2016, 0BSD, PostgreSQL, BlueOak-1.0.0, or dual-licensed under an allowed option). Unknown, copyleft, and source-available licences fail closed.",
+      "clauses": ["Plan §2.0", "Plan §E.5 JG-01"],
+      "risk": "high",
+      "rationale": "Prevents copyleft or proprietary contamination of Jig's Apache-2.0 open core."
+    },
+    {
+      "id": "JIG-ING-02",
+      "group": "engineering",
+      "title": "Deterministic workspace checks and exact pinned dependencies",
+      "statement": "The TypeScript workspace enforces strict typechecking, Prettier formatting, exact pinned dependency versions in package.json, and lockfile integrity on every CI run.",
+      "clauses": ["A11 §4.5", "Plan §3.1", "Plan §E.2"],
+      "risk": "medium",
+      "rationale": "Keeps the trusted core reproducible and small to review."
+    },
+    {
+      "id": "JIG-ING-03",
+      "group": "engineering",
+      "title": "Automated requirement-to-test traceability gate",
+      "statement": "Every automated test carries at least one `// @req JIG-*` tag referencing a known requirement in qualification/requirements.json, and every high-risk requirement has at least one automated test. Untagged tests, unknown tags, malformed IDs, and untested high-risk requirements fail the check.",
+      "clauses": ["A11d §9.5", "GAMP 5 Ch. 4", "Plan §4.6", "Plan §E.5 JG-01"],
+      "risk": "high",
+      "rationale": "Applies the same traceability discipline to Jig itself that Jig enforces on regulated products."
+    },
+    {
+      "id": "JIG-INV-02",
+      "group": "invariant",
+      "title": "Fail-closed four-state verification results",
+      "statement": "Required checks report pass, fail, not-run or unavailable; an unavailable, errored, not-applicable or unrun check is never mapped to pass.",
+      "clauses": ["A11 §4.7", "Plan §1.3", "Plan §E.1"],
+      "risk": "high",
+      "rationale": "Treating a missing tool or skipped check as a pass hides unverified changes."
+    },
+    {
+      "id": "JIG-INV-16",
+      "group": "invariant",
+      "title": "Nothing omitted silently and mandatory limits block",
+      "statement": "Every documented omission carries a human QA-signed rationale and every per-item verdict carries a non-empty limits block stating what the checks did not establish.",
+      "clauses": ["A11 §4.7", "GAMP 5 §3.4", "Plan §1.3", "Plan §3.4e"],
+      "risk": "high",
+      "rationale": "Prevents silent scope reductions and overstatement of automated checks."
+    },
+    {
+      "id": "JIG-FR-01",
+      "group": "feature",
+      "title": "Strict schemas for .jig configuration and records",
+      "statement": "All ten .jig files and Jig records are validated with strict Zod 4 schemas (no unknown keys, Ink ed25519:<16 hex> key IDs) and emit JSON Schema 2020-12 files checked in CI.",
+      "clauses": ["A11 §4.5", "Plan App. B", "Plan §E.2"],
+      "risk": "high",
+      "rationale": "Rejects malformed or tampered configuration and registry inputs before processing."
+    },
+    {
+      "id": "JIG-FR-02",
+      "group": "feature",
+      "title": "Canonical JSON approval digests and Ink sidecar bridge",
+      "statement": "Requirement approval digests compute RFC 8785 canonical JSON with externalRefs stripped, key IDs match Ink §9.1 (ed25519:<16 hex>), and extended v0.4 records wrap deterministically as content-addressed Ink sidecar files.",
+      "clauses": ["11.70", "RFC 8785", "Plan §3.5", "Plan §E.1"],
+      "risk": "high",
+      "rationale": "Keeps Jig digests deterministic and compatible with Ink's strict v0.1 verifier."
+    },
+    {
+      "id": "JIG-FR-03",
+      "group": "feature",
+      "title": "Versioned registry",
+      "statement": "Allocate stable IDs and verify signed requirement and test revisions against explicit trust.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Drafts must never authorize a change."
+    },
+    {
+      "id": "JIG-FR-04",
+      "group": "feature",
+      "title": "Process floors",
+      "statement": "Check pinned QA signatures and reject weakened verification floors.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A changed process could bypass mandatory checks."
+    },
+    {
+      "id": "JIG-FR-05",
+      "group": "feature",
+      "title": "Acceptance trace",
+      "statement": "Find missing, unapproved and orphaned links between registered requirements, cases and tests.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A green test alone cannot establish coverage."
+    },
+    {
+      "id": "JIG-FR-06",
+      "group": "feature",
+      "title": "Independent runs",
+      "statement": "Run fixed acceptance tests on clean base and head, distinguishing assertion failures, tool failures and unavailable checks.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A broken baseline could masquerade as an effective test."
+    },
+    {
+      "id": "JIG-FR-07",
+      "group": "feature",
+      "title": "Evidence export",
+      "statement": "Chain events, sign and seal evidence, verify offline with an external root.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Unbound output can be substituted after review."
+    },
+    {
+      "id": "JIG-FR-08",
+      "group": "feature",
+      "title": "Decision gate",
+      "statement": "Block failed, missing and stale evidence and untrusted decisions at the exact revision.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A passed check must never authorize release on its own."
+    },
+    {
+      "id": "JIG-FR-09",
+      "group": "feature",
+      "title": "Review and readiness",
+      "statement": "Expose gate blockers and limits in machine-readable output and safe offline review views.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Operators must see what remains unverified."
+    },
+    {
+      "id": "JIG-INV-01",
+      "group": "invariant",
+      "title": "Proposals cannot authorize",
+      "statement": "A local run never grants release authority.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Model claims are untrusted."
+    },
+    {
+      "id": "JIG-INV-03",
+      "group": "invariant",
+      "title": "Receipts from disk",
+      "statement": "Collect observed results from the controller.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Broken tooling cannot count as a failed assertion."
+    },
+    {
+      "id": "JIG-INV-04",
+      "group": "invariant",
+      "title": "Exact revision",
+      "statement": "Bind review to base, head, tree and process.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A later edit invalidates consent."
+    },
+    {
+      "id": "JIG-INV-05",
+      "group": "invariant",
+      "title": "Protected tests",
+      "statement": "Block changes to frozen oracles.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Implementers cannot weaken their checks."
+    },
+    {
+      "id": "JIG-INV-06",
+      "group": "invariant",
+      "title": "Proven red",
+      "statement": "Each test must assert on base and pass on head.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Green-only evidence is inadequate."
+    },
+    {
+      "id": "JIG-INV-07",
+      "group": "invariant",
+      "title": "Requirement trace",
+      "statement": "Detect missing test links.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Untested items must be visible."
+    },
+    {
+      "id": "JIG-INV-08",
+      "group": "invariant",
+      "title": "Tier floor",
+      "statement": "Bind classification to the signed tier.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A lower tier can bypass controls."
+    },
+    {
+      "id": "JIG-INV-09",
+      "group": "invariant",
+      "title": "Separate roles",
+      "statement": "Verify owner and QA separately.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A single key cannot act as both."
+    },
+    {
+      "id": "JIG-INV-10",
+      "group": "invariant",
+      "title": "Chained evidence",
+      "statement": "Detect edits, reorder and deletion against an external checkpoint.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Local storage can be rewritten."
+    },
+    {
+      "id": "JIG-INV-11",
+      "group": "invariant",
+      "title": "Pinned configuration",
+      "statement": "Refuse a process digest different from the controller pin.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Prevent policy substitution."
+    },
+    {
+      "id": "JIG-INV-12",
+      "group": "invariant",
+      "title": "Explicit isolation limits",
+      "statement": "Block local runs from authorizing release without independent isolation.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Worktrees do not isolate untrusted processes."
+    },
+    {
+      "id": "JIG-INV-13",
+      "group": "invariant",
+      "title": "Bare clone",
+      "statement": "Verify signed registry objects from an offline clone.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "No dependency on a running host."
+    },
+    {
+      "id": "JIG-INV-14",
+      "group": "invariant",
+      "title": "Additive process",
+      "statement": "Reject missing or weaker process steps.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Policy cannot disable invariant checks."
+    },
+    {
+      "id": "JIG-INV-15",
+      "group": "invariant",
+      "title": "Delivered tree",
+      "statement": "Match delivered tree and head to the checked revision.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Stale checks cannot count."
+    },
+    {
+      "id": "JIG-FR-10",
+      "group": "feature",
+      "title": "Evidence reconciliation",
+      "statement": "Replay the receipt inventory, observed test results, approval matrix, changed paths and mutation score before accepting a local assessment.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A copied verdict must never hide omitted, stale or substituted evidence."
+    },
+    {
+      "id": "JIG-FR-11",
+      "group": "feature",
+      "title": "Offline review exchange",
+      "statement": "Export non-binding local run evidence, bind the review and receipts to the signed record inventory and refuse an unavailable verifier or an independently supplied revision mismatch.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Reviewers need the original, attributable observation for the selected change."
+    },
+    {
+      "id": "JIG-FR-12",
+      "group": "feature",
+      "title": "Bounded container execution",
+      "statement": "Run selected tests in a fixed digest, with no network, read-only inputs, an unprivileged user, resource limits and no host fallback. Record the runner and reporter digests.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A missing container or a changed runner must never become an unreported local test."
+    },
+    {
+      "id": "JIG-FR-13",
+      "group": "feature",
+      "title": "Independent item recheck",
+      "statement": "After verifying the original evidence, repeat an item on the frozen revisions with a trusted runner, compare the outcomes and preserve both histories.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "A replay must neither run commands from a supplied bundle nor replace the original observation."
+    },
+    {
+      "id": "JIG-FR-14",
+      "group": "feature",
+      "title": "External time and independent handoff",
+      "statement": "Support an explicitly configured RFC 3161 service without fallback. Verify pinned timestamp trust, policy, process and revision against retained evidence and reject shifted inputs.",
+      "clauses": ["Plan §E.5"],
+      "risk": "high",
+      "rationale": "Synthetic time and a self-supplied policy cannot establish an externally controlled pilot."
+    },
+    {
+      "id": "JIG-FR-15",
+      "group": "feature",
+      "title": "Distinguish candidate behavior",
+      "statement": "Compare two plausible candidates on frozen cases, then add a separately approved synthetic clarification and challenge both candidates plus a valid alternative and an unmeasurable one. Preserve all original observations and block release.",
+      "clauses": ["Plan §3.4h"],
+      "risk": "high",
+      "rationale": "A passing narrow test and a missing measurement have different meanings."
+    },
+    {
+      "id": "JIG-FR-16",
+      "group": "feature",
+      "title": "Observe committed records",
+      "statement": "Demonstrate a misleading confirmation, a lost acknowledgement with an unknown outcome and an idempotent retry. Independently reopen synthetic storage and reconcile version, value and audit history.",
+      "clauses": ["Plan §3.4h"],
+      "risk": "high",
+      "rationale": "A client acknowledgement alone cannot establish that an edit took effect exactly once."
+    },
+    {
+      "id": "JIG-FR-17",
+      "group": "feature",
+      "title": "Offline challenge replay",
+      "statement": "Bind the full demonstration inventory to a separately retained digest. Recheck all Ink results and the local observations offline, refusing missing, altered or inconsistent evidence without executing supplied code.",
+      "clauses": ["Plan §3.4h"],
+      "risk": "high",
+      "rationale": "A demonstration of expected refusals must not accept arbitrary verification failures."
+    },
+    {
+      "id": "JIG-FR-18",
+      "group": "feature",
+      "title": "Open a change against a healthy baseline",
+      "statement": "Bind an approved requirement, exact file scope, signed process, registry, test identity and observed baseline to a retained change digest. Reject stale or dirty candidates and edits outside that scope before running the candidate.",
+      "clauses": ["Plan §3.4g", "Plan §E.3"],
+      "risk": "high",
+      "rationale": "A candidate must not redefine its own scope or substitute a different baseline."
+    },
+    {
+      "id": "JIG-FR-19",
+      "group": "feature",
+      "title": "Offline review queries",
+      "statement": "Answer change, requirement, case, item and receipt questions using verified evidence with the applicable limits and revision.",
+      "clauses": ["Plan §3.4d", "Plan §E.3"],
+      "risk": "high",
+      "rationale": "A recipient needs attributable evidence without relying on the original repository or trusting a derived report."
+    },
+    {
+      "id": "JIG-FR-20",
+      "group": "feature",
+      "title": "Portable local qualification",
+      "statement": "Check the local installation and pinned workflow references, exercise expected successes and refusals, and seal the requested observations in an Ink factory qualification. Replay the signed inventory and operational challenges offline against an independently retained root and file digest.",
+      "clauses": ["Plan §4.6", "Plan §E.3"],
+      "risk": "high",
+      "rationale": "A local rehearsal needs repeatable evidence of its actual toolchain, observations and limits."
+    },
+    {
+      "id": "JIG-FR-21",
+      "group": "feature",
+      "title": "Attributable offline document views",
+      "statement": "Produce printable requirement, design mapping, risk, trace, test and decision views with the exact source digest, limits and approval state. Show observations only for the specific cases and tests actually linked to each item.",
+      "clauses": ["Plan §3.4d", "Plan §E.3"],
+      "risk": "high",
+      "rationale": "A passing file can contain several tests and cannot establish execution of an unreferenced case."
+    }
+  ]
+}

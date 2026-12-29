@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jig mark candidates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #172C31; --teal: #176B62; --mint: #B5E3D9; --folio: #F3F5F3;
+    --slate: #50656a; --rule: #d4dcda; --on-ink: #e9efed; --on-ink-muted: #a3b6b4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--folio); color: var(--ink); font-family: Archivo, system-ui, sans-serif; }
+  .page { max-width: 1600px; margin: 0 auto; padding: 48px 56px 64px; }
+  h1 { font-size: 34px; font-weight: 640; font-stretch: 112%; letter-spacing: -0.01em; margin: 0 0 8px; }
+  h2 { font-size: 15px; font-weight: 640; font-stretch: 118%; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 18px; color: var(--teal); }
+  .lede { color: var(--slate); font-size: 16px; line-height: 1.5; max-width: 900px; margin: 0 0 36px; }
+  section { margin-bottom: 44px; }
+
+  /* Size matrix: one column per mark, one row per size. */
+  .matrix { display: grid; grid-template-columns: 88px repeat(5, minmax(270px, 1fr)); border-radius: 14px; overflow: hidden; }
+  .matrix.light { background: #fff; border: 1px solid var(--rule); }
+  .matrix.dark { background: var(--ink); color: var(--on-ink); }
+  .matrix > div { display: flex; align-items: center; justify-content: center; padding: 14px 8px; min-height: 40px; }
+  .matrix .head { font-size: 13px; font-weight: 640; font-stretch: 112%; padding-top: 18px; flex-direction: column; gap: 2px; }
+  .matrix .head small { font-weight: 450; color: var(--slate); font-size: 11.5px; }
+  .matrix.dark .head small, .matrix.dark .size { color: var(--on-ink-muted); }
+  .matrix .size { font-size: 12px; color: var(--slate); justify-content: flex-start; padding-left: 20px; font-variant-numeric: tabular-nums; }
+  .matrix .jig { background: rgba(23, 107, 98, 0.045); }
+  .matrix.dark .jig { background: rgba(181, 227, 217, 0.05); }
+  svg { display: block; }
+
+  /* Product bars, modelled on ProductNav.astro (20 px mark, Archivo 640 / 112 %). */
+  .bars { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .bar { display: flex; align-items: center; gap: 30px; padding: 0 22px; min-height: 52px; border-radius: 10px; }
+  .bar.light { background: #fff; border: 1px solid var(--rule); }
+  .bar.dark { background: var(--ink); }
+  .bar__id { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-size: 0.9rem; font-weight: 590; font-stretch: 118%; letter-spacing: 0.012em; }
+  .bar__name { font-size: 1.05rem; font-weight: 640; font-stretch: 112%; letter-spacing: -0.005em; }
+  .bar__desc { color: var(--slate); font-weight: 480; }
+  .bar.dark .bar__id { color: var(--on-ink); }
+  .bar.dark .bar__desc { color: var(--on-ink-muted); }
+  .bar__sep { width: 1px; align-self: stretch; margin: 14px 0; background: var(--rule); }
+  .bar.dark .bar__sep { background: rgba(181, 227, 217, 0.14); }
+  .bar-label { font-size: 12px; color: var(--slate); margin: 16px 0 6px; font-weight: 560; font-stretch: 112%; }
+
+  /* Signatures: mark plus Archivo 600 name on the brand's 128-unit signature canvas. */
+  .sigs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sig { display: flex; align-items: center; justify-content: center; gap: 48px; padding: 30px 20px; border-radius: 12px; }
+  .sig.light { background: #fff; border: 1px solid var(--rule); }
+  .sig.dark { background: var(--ink); }
+
+  /* 16 px pixel view. */
+  .pixels { display: flex; gap: 22px; flex-wrap: wrap; }
+  .px { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--slate); }
+  .px canvas { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 8px; }
+  .note { font-size: 13px; color: var(--slate); line-height: 1.5; margin-top: 12px; max-width: 980px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Jig: three candidate marks</h1>
+  <p class="lede">Each Jig candidate is drawn on the Pin Needle's 128-unit canvas with the same 24-unit stroke, the same 80-unit width, top at 16 like the P, and the same rule: rounded outside, square inside. The open J-cups drop to 104 (the P's needle reaches 116) so they hold the P's optical size. Pin and Strata are the production marks. At 16 px every mark uses its optical small version (Pin: <code>icons/pin-small.svg</code>; Strata: the 14-pixel screen), from 24 px the full geometry, as the brand system prescribes.</p>
+
+  <section>
+    <h2>Sizes on Folio / white</h2>
+    <div class="matrix light" id="matrix-light"></div>
+  </section>
+  <section>
+    <h2>Sizes on Ink</h2>
+    <div class="matrix dark" id="matrix-dark"></div>
+  </section>
+
+  <section>
+    <h2>Product bar: Pin · Jig</h2>
+    <div id="bars"></div>
+    <p class="note">The product bar draws the mark at 20 px (as <code>ProductNav.astro</code> does for Pin today), teal on light and mint on Ink. Wordmark text is live Archivo, loaded from Google Fonts for this preview only.</p>
+  </section>
+
+  <section>
+    <h2>Signatures</h2>
+    <div class="sigs" id="sigs"></div>
+    <p class="note">Pin's wordmark is the outlined production path; the Jig name is set live in Archivo 600 at the same 112-unit size and baseline, with the same 54.5-unit gap after the mark.</p>
+  </section>
+
+  <section>
+    <h2>16 px, pixel view (×8)</h2>
+    <div class="pixels" id="pixels"></div>
+  </section>
+</div>
+
+<script>
+const TEAL = '#176B62', MINT = '#B5E3D9';
+
+// Production geometry, copied from opengxp-website/src/generated/brand.json and the brand icons.
+const PIN = 'M24 96V16H80C94 16 104 26 104 40V72C104 86 94 96 80 96H48L36 116Z M48 40V72H80V40Z';
+const PIN_SMALL = 'M3 10V2H10Q13 2 13 5V7Q13 10 10 10H6L4.5 14Z M6 4V8H10V4Z';
+const PIN_WORD = 'M158.512 95.0V18.168H197.04Q205.552 18.168 211.096 21.192Q216.64 24.216 219.44 29.704Q222.24 35.192 222.24 42.808Q222.24 50.312 219.328 55.912Q216.416 61.512 210.648 64.592Q204.88 67.672 196.256 67.672H173.072V95.0ZM173.072 55.24H195.808Q201.408 55.24 204.488 51.936Q207.568 48.632 207.568 42.808Q207.568 38.888 206.224 36.2Q204.88 33.512 202.304 32.056Q199.728 30.6 195.808 30.6H173.072Z M232.32 27.016V14.024H245.984V27.016ZM232.32 95.0V36.088H245.984V95.0Z M260.544 95.0V36.088H271.968L273.088 43.928H273.872Q275.888 41.24 278.632 39.168Q281.376 37.096 284.904 35.92Q288.432 34.744 292.688 34.744Q298.288 34.744 302.6 36.76Q306.912 38.776 309.376 43.256Q311.84 47.736 311.84 55.24V95.0H298.064V57.704Q298.064 54.568 297.336 52.496Q296.608 50.424 295.208 49.136Q293.808 47.848 291.792 47.288Q289.776 46.728 287.312 46.728Q283.616 46.728 280.648 48.52Q277.68 50.312 275.944 53.448Q274.208 56.584 274.208 60.728V95.0Z';
+const STRATA = {
+  back: 'M10 64L64 34L118 64L64 94Z',
+  screen: 'M10 48L64 18L118 48L64 78Z M37 48L64 63L91 48L64 33Z',
+  front: 'M10 80L64 110L118 80V93L64 123L10 93Z',
+  small: [[7,2],[8,2],[5,3],[10,3],[3,4],[12,4],[1,5],[14,5],[3,6],[12,6],[5,7],[10,7],[7,8],[8,8]],
+};
+
+// Jig candidates: identical to the SVG files in cradle/, stop/ and gauge/.
+const JIG = {
+  cradle: { label: 'Jig · Cradle', d: 'M80 16H104V80C104 94 94 104 80 104H48C34 104 24 94 24 80V64H48V80H80Z M56 56H72V72H56Z',
+            small: 'M10 2H13V10Q13 13 10 13H6Q3 13 3 10V8H6V11H10Z M7 8H9V10H7Z' },
+  stop:   { label: 'Jig · Stop', d: 'M80 16H104V80C104 94 94 104 80 104H64V80H80Z M24 64H48V80H56V104H48C34 104 24 94 24 80Z',
+            small: 'M10 2H13V10Q13 13 10 13H8V11H10Z M3 8H6V11H7V13H6Q3 13 3 10Z' },
+  gauge:  { label: 'Jig · Gauge', d: 'M80 16H104V40H80Z M80 48H104V92C104 106 94 116 80 116H48C34 116 24 106 24 92V80H48V92H80Z',
+            small: 'M10 2H13V5H10Z M10 6H13V11Q13 14 10 14H6Q3 14 3 11V10H6V12H10Z' },
+};
+
+let uid = 0;
+const path = (d, fill) => `<path fill="${fill}" fill-rule="evenodd" d="${d}"/>`;
+
+function strata(size, dark) {
+  const face = dark ? MINT : TEAL, layer = dark ? TEAL : MINT;
+  if (size < 24) {
+    const dots = STRATA.small.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${face}"/>`).join('');
+    return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">${path('M1 7L8 4L15 7L8 10Z', layer)}${dots}${path('M1 10L8 13L15 10V12L8 15L1 12Z', face)}</svg>`;
+  }
+  const [pitch, r] = size < 48 ? [7, 2] : [4, 1.2];
+  const id = `screen-${uid++}`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 128 128"><defs><pattern id="${id}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${r}" fill="${face}"/></pattern></defs>${path(STRATA.back, layer)}${path(STRATA.screen, `url(#${id})`)}${path(STRATA.front, face)}</svg>`;
+}
+
+// Letter marks: optical 16-unit geometry below 24 px, the 128-unit master from 24 px.
+function letter(master, small, size, color) {
+  return size < 24
+    ? `<svg width="${size}" height="${size}" viewBox="0 0 16 16">${path(small, color)}</svg>`
+    : `<svg width="${size}" height="${size}" viewBox="0 0 128 128">${path(master, color)}</svg>`;
+}
+
+const columns = [
+  { title: 'OpenGxP', sub: 'Strata, production', draw: (s, dk) => strata(s, dk) },
+  { title: 'Pin', sub: 'Needle, production', draw: (s, dk) => letter(PIN, PIN_SMALL, s, dk ? MINT : TEAL) },
+  ...Object.entries(JIG).map(([key, j]) => ({ title: j.label, sub: 'candidate', jig: true, draw: (s, dk) => letter(j.d, j.small, s, dk ? MINT : TEAL) })),
+];
+
+function matrix(el, dark) {
+  let html = '<div></div>' + columns.map((c) => `<div class="head${c.jig ? ' jig' : ''}">${c.title}<small>${c.sub}</small></div>`).join('');
+  for (const size of [256, 56, 24, 16]) {
+    html += `<div class="size">${size} px</div>` + columns.map((c) => `<div class="${c.jig ? 'jig' : ''}">${c.draw(size, dark)}</div>`).join('');
+  }
+  el.innerHTML = html;
+}
+matrix(document.getElementById('matrix-light'), false);
+matrix(document.getElementById('matrix-dark'), true);
+
+// Product-bar pairs.
+const bars = document.getElementById('bars');
+for (const [key, j] of Object.entries(JIG)) {
+  const bar = (dark) => {
+    const c = dark ? MINT : TEAL;
+    return `<div class="bar ${dark ? 'dark' : 'light'}">
+      <span class="bar__id">${letter(PIN, PIN_SMALL, 20, c).replace('<svg', '<svg aria-hidden="true"')}<span class="bar__name">Pin</span><span class="bar__desc">· AI assistant with an audit trail</span></span>
+      <span class="bar__sep"></span>
+      <span class="bar__id">${letter(j.d, j.small, 20, c)}<span class="bar__name">Jig</span><span class="bar__desc">· Software factory with built-in validation</span></span>
+    </div>`;
+  };
+  bars.insertAdjacentHTML('beforeend', `<p class="bar-label">${j.label}</p><div class="bars">${bar(false)}${bar(true)}</div>`);
+}
+
+// Signatures at 56 px height, Pin above Jig.
+const sigs = document.getElementById('sigs');
+for (const [key, j] of Object.entries(JIG)) {
+  for (const dark of [false, true]) {
+    const mark = dark ? MINT : TEAL, word = dark ? '#F5F4EF' : '#172C31';
+    const pin = `<svg height="56" viewBox="0 0 324 128" width="${56 * 324 / 128}">${path(PIN, mark)}${path(PIN_WORD, word)}</svg>`;
+    const jig = `<svg height="56" viewBox="0 0 340 128" width="${56 * 340 / 128}">${path(j.d, mark)}<text x="152" y="95" font-family="Archivo" font-weight="600" font-size="112" font-stretch="100%" fill="${word}">Jig</text></svg>`;
+    sigs.insertAdjacentHTML('beforeend', `<div class="sig ${dark ? 'dark' : 'light'}">${pin}${jig}</div>`);
+  }
+}
+
+// 16 px marks rasterised to a 16×16 canvas, shown at ×8 with nearest-neighbour scaling.
+const pixels = document.getElementById('pixels');
+const px = [
+  ['Pin small', PIN_SMALL], ...Object.values(JIG).map((j) => [j.label.replace('Jig · ', 'Jig '), j.small]),
+];
+for (const dark of [false, true]) {
+  for (const [label, d] of px) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="${dark ? '#172C31' : '#ffffff'}"/>${path(d, dark ? MINT : TEAL)}</svg>`;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 16;
+    const img = new Image();
+    img.onload = () => canvas.getContext('2d').drawImage(img, 0, 0);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const wrap = document.createElement('div');
+    wrap.className = 'px';
+    wrap.append(canvas, Object.assign(document.createElement('span'), { textContent: `${label}${dark ? ', ink' : ''}` }));
+    pixels.append(wrap);
+  }
+}
+</script>
+</body>
+</html>
