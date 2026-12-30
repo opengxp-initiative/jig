@@ -10,7 +10,9 @@ Tag regression tests with the matching requirement. For a gate change include th
 
 ## Local checks
 
-Use Node.js 24.22.1 and the committed lockfile. The six-assessment challenge in `npm test` requires `gxp-ink`. CI builds it from [the public verifier revision](deploy/ink-revision). The [vendored package manifest](vendor/ink/pin.json) binds the TypeScript packages to that same revision. Run from the repository root.
+GitHub Actions is disabled for this preview. Maintainers run reviewed revisions on private CI. Include your local test results with your pull request.
+
+Use Node.js 24.22.1 and the committed lockfile. The six-assessment challenge in `npm test` requires `gxp-ink`. Build it from [the public verifier revision](deploy/ink-revision). The [vendored package manifest](vendor/ink/pin.json) binds the TypeScript packages to that same revision. Run from the repository root.
 
 ```sh
 set -e

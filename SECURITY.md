@@ -7,7 +7,7 @@ Please include the revision and the smallest synthetic example that demonstrates
 
 Please report privately. Do **not** open a public issue, pull request or discussion for a suspected vulnerability.
 
-1. **If available**, on the repository page open **Security**, then **Report a vulnerability** (GitHub private reporting).
+1. [Report a vulnerability privately on GitHub](https://github.com/opengxp-initiative/jig/security/advisories/new). Sign in to GitHub to open the private form.
 2. **By e-mail:** `security@opengxp.net`, in English or German.
 
 A weakness in the design counts: if the architecture in the whitepaper or the plan lets an agent approve its own

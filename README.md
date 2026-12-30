@@ -26,7 +26,7 @@
 
 [![Test a change to an approved record in Jig. Open the video player.](docs/demo/preview.gif)](https://www.opengxp.net/jig/#demo)
 
-**[Watch the Jig demo](https://www.opengxp.net/jig/#demo)** · [Transcript](docs/demo/README.md#transcript) · [Run it locally](docs/demo/README.md#reproduce-the-run)
+**[Watch the Jig demo](https://www.opengxp.net/jig/#demo)** · [Transcript](docs/demo/README.md#transcript) · [Run it locally](docs/demo/README.md#reproduce-the-run) · [Developer preview](https://www.opengxp.net/developers/#jig)
 
 **[Run the verification challenge](docs/development/challenge.md)** · Two fixes pass the same test. Decide what a tab means, inspect the saved record and verify six assessments offline.
 
@@ -52,7 +52,7 @@ Run `npm run qualify` for the operational rehearsal. It retains a machine-readab
 
 Use `./apps/cli/jig doctor` to inspect the local installation. The [qualification walkthrough](docs/development/qualification.md) shows how to combine installation and operational checks, then replay their evidence offline from a single `.ink` file with independently retained pins.
 
-CI repeats the rehearsal with only runtime dependencies and retains `qualification.json` alongside the runtime SBOM. The [offline container job](docs/development/offline-job.md) runs the gates and synthetic rehearsal without a network connection or access to a Docker socket.
+The [reference workflow](.github/workflows/ci.yml) defines a runtime-only rehearsal and retains `qualification.json` alongside the runtime SBOM when enabled. GitHub Actions is disabled for this preview. The [offline container job](docs/development/offline-job.md) runs the gates and synthetic rehearsal without a network connection or access to a Docker socket.
 
 For a second review, [verify the handoff offline](docs/development/pilot.md) against a retained receipt, the QA public key and a fixed time. The operator can also configure an RFC 3161 timestamp service.
 
@@ -116,7 +116,7 @@ Pin governs AI use. Jig checks changes to software and exports Ink evidence. Tap
 
 | Project | What it is | Stage | Whitepaper |
 | --- | --- | --- | --- |
-| [Pin](https://github.com/opengxp-initiative/pin) | Open-source AI harness: a governed AI workspace with policy, approvals, a hash-chained audit Trail and an egress gateway | Private preview with synthetic data | [Governing AI use in a GxP quality system](https://www.opengxp.net/whitepapers/governing-ai-use-in-gxp/), v0.8 |
+| [Pin](https://github.com/opengxp-initiative/pin) | Open-source AI harness: a governed AI workspace with policy, approvals, a hash-chained audit Trail and an egress gateway | Developer preview with synthetic data | [Governing AI use in a GxP quality system](https://www.opengxp.net/whitepapers/governing-ai-use-in-gxp/), v0.8 |
 | **Jig** (this repository) | Validating software factory for developing GxP software with coding agents | Local controller and signed evidence preview | [Developing GxP software with built-in validation](https://www.opengxp.net/whitepapers/developing-gxp-software-with-built-in-validation/), v0.6 |
 | [Ink](https://github.com/opengxp-initiative/ink) | Open evidence record format, offline verifier and electronic signature service | Offline verifier, viewer and PostgreSQL signing API | [Signing and verifying GxP evidence](https://www.opengxp.net/whitepapers/signing-and-verifying-gxp-evidence/), v0.3 |
 | [Tap](https://github.com/opengxp-initiative/tap) | Configured-item identity and bilingual evaluation of local AI | 96 synthetic EN/DE cases and local runner | [Running and qualifying AI models on your own hardware](https://www.opengxp.net/whitepapers/running-and-qualifying-ai-models/), v0.3 |
